@@ -24,6 +24,11 @@ Thanks to [PanDaDaTech](https://github.com/PanDaDaTech) for their [fork](https:/
 - Manual trigger creates a draft release
 - Version format: `{helium_version}+{chrome_plus_version}`
 
+**Updating an installed copy:**
+- Run `update.cmd` in the portable folder (`update.cmd --check-only` only reports whether a newer release exists). It downloads the latest release, verifies it, closes only the Helium processes started from this folder, and swaps `App/` atomically. `Data/` and `Cache/` are never touched.
+- Downloads and extraction happen in a hidden `.helium_update_work_*` folder next to `App/` (same drive, so the new `App/` is moved in rather than copied) and are deleted on every exit path. Leftovers of an interrupted run, including the `%TEMP%\helium_update_*` folders left by older updaters, are cleaned up on the next run.
+- The updater updates itself: after a successful update, a newer `update.ps1`/`update.cmd` from the release replaces the installed pair. Copies installed before this feature need both files replaced by hand once.
+
 
 ---
 

@@ -41,6 +41,16 @@ check job → 比较版本 → build job → 构建 + 发布
 
 从文件名解析版本号，去除 `v` 前缀。
 
+### 便携版自更新器随包发布
+
+`update.cmd`（加载器）和 `update.ps1`（引擎）放在包根目录，与 `App/`、`Data/`、`Cache/` 同级。它们不只是给新用户的：已安装的副本更新完 App 后，会从新包里取这两个文件替换自己，所以 CI 打包时必须保证：
+
+- `update.cmd` 是 CRLF、无 BOM（git 里存 LF，打包步骤转换并校验）。引擎拿到非 CRLF 或带 BOM 的 cmd 会拒绝自更新。
+- 改了 `update.cmd` 或 `update.ps1` 就把 `update.ps1` 里的 `$UPDATER_REVISION` 加一。已安装副本只接受修订号更大的脚本，忘了加一，改动就到不了用户手里。
+- 本地测试：`powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\updater.Tests.ps1`（沙箱在 `temp\`，TEMP 也被重定向进沙箱）。
+
+设计与取舍见 [更新器工作目录与自更新](.agents/notes/implemented/bug-fix/2026-12-07-updater-work-dir-and-self-update.md)。
+
 ## 踩坑记录
 
 ### glob 展开 bug
